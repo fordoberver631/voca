@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하루 열 단어</title>
+<meta name="claude:search" content="초등 고학년용 영어 단어 학습 앱. 하루 10개씩 카드로 배우고 뜻 고르기, 듣기, 철자 쓰기 퀴즈를 풀면 간격 복습 일정이 자동으로 잡힌다. 노란 바탕에 네 줄 영어 공책 모양. English vocabulary trainer, flashcards, spaced repetition, spelling quiz.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd02e,#241f0e);--ink:light-dark(#1c1a14,#fff3c9);--paper:light-dark(#fff,#332d1a);--soft:light-dark(#6a5710,#d3c48e);--mute:light-dark(#625d50,#c9bf9c);--line:light-dark(#a9cdf0,#4c6680);--red:light-dark(#d92b20,#ff8073);--btn:light-dark(#1c1a14,#ffd02e);--on:light-dark(#fff,#241f0e);--ok:light-dark(#1559c0,#8dbdff);--edge:light-dark(#d8d2c0,#5c5335)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:28px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.go{background:var(--btn);color:var(--on);font-weight:700;font-size:18px;min-height:56px;padding-inline:28px}
+.sub{border:2px solid currentColor;font-weight:500}
+.en{font-family:Andika,"Noto Sans KR",sans-serif}
+.wrap{max-width:920px;margin:auto;padding:16px max(16px,4vw) 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+<style>
+nav{display:flex;gap:4px;margin-bottom:24px}
+nav button{font-weight:700}nav button[aria-current=page]{background:var(--btn);color:var(--on)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:20px}
+.head p{margin-top:8px}
+.book{background:var(--paper);border-radius:6px 18px 18px 6px;padding:24px clamp(16px,4vw,40px);box-shadow:8px 8px 0 light-dark(#d9a800,#120f06)}
+.rule{position:relative;height:60px;font-size:30px;line-height:60px;white-space:nowrap;
+background:linear-gradient(var(--line),var(--line)) 0 10px/100% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 26px/100% 1px no-repeat,linear-gradient(var(--red),var(--red)) 0 42px/100% 1.5px no-repeat,linear-gradient(var(--line),var(--line)) 0 57px/100% 1px no-repeat}
+.today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin:16px 0 24px}
+.today .rule{font-size:clamp(19px,5vw,28px)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+</style>
+<nav aria-label="메뉴"><button data-v="home">오늘</button><button data-v="list">단어장</button><button data-v="log">기록</button></nav>
+
+<main id="home">
+<div class="head"><div><h1 id="hTitle">오늘의 단어</h1><p id="hSub"></p></div></div>
+<section class="book"><h2 id="hTopic"></h2><div class="today en" id="hWords"></div>
+<div class="acts"><button class="go" id="start">학습 시작</button><button class="sub" id="missBtn">틀린 단어만 연습</button></div></section>
+</main>
+
+<style>
+.bar{height:12px;border-radius:6px;background:var(--paper);overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--red);transition:width .25s}
+.top{display:flex;gap:12px;align-items:center;margin-bottom:20px}
+#stage{min-height:430px;display:flex;flex-direction:column;gap:18px}
+.big{height:120px;line-height:120px;font-size:clamp(38px,10vw,60px);text-align:center;background-position:0 20px,0 52px,0 84px,0 114px}
+.ask{color:var(--mute);font-weight:500}.mean{font-size:28px;font-weight:700;text-align:center}
+.sent{font-size:20px;text-align:center}.sent small{display:block;font:15px/1.5 "Noto Sans KR",sans-serif;color:var(--mute);margin-top:4px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts button{border:2px solid var(--edge);min-height:64px;font-size:19px;font-weight:500}
+.opts button:disabled{cursor:default}.opts .y{border-color:var(--ok);background:var(--ok);color:var(--paper)}.opts .n{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#spell{width:100%;border:0;border-radius:0;text-align:center;letter-spacing:.06em}
+.msg{font-weight:700;font-size:18px}.good{color:var(--ok)}.bad{color:var(--red)}
+.center{align-self:center}
+</style>
+<main id="play" hidden><div class="top"><button class="sub" id="quit">그만하기</button><div class="bar"><i id="pb"></i></div><span id="pn"></span></div>
+<section class="book" id="stage" aria-live="polite"></section></main>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.tools input,.tools select{min-height:48px;border:2px solid var(--edge);border-radius:10px;background:var(--paper);padding:8px 12px;font-size:16px}.tools input{flex:1 1 180px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--edge);align-items:center}
+.rows b{font-size:22px}.rows .m{font-weight:700;margin-left:12px}.rows .s{color:var(--mute);font-size:15px}
+.hide .m,.hide .k{visibility:hidden}.rows small{font-size:13px;color:var(--mute)}
+.r{display:flex;align-items:center;gap:8px;grid-row:span 2}
+</style>
+<main id="list" hidden><div class="head"><h1>단어장</h1><p id="lc"></p></div>
+<div class="tools"><input id="q" type="search" placeholder="영어나 뜻으로 찾기" aria-label="단어 찾기"><select id="tp" aria-label="주제"></select><button class="sub" id="hideBtn" aria-pressed="false">뜻 가리기</button></div>
+<section class="book"><ul class="rows" id="rows"></ul></section></main>
+
+<style>
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:28px}.nums b{display:block;font:400 clamp(36px,9vw,60px)/1 "Do Hyeon",sans-serif}
+.tr{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.6em;gap:12px;align-items:center;margin:10px 0}.tr .bar{background:var(--edge)}.tr span:last-child{text-align:right}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0 28px;text-align:center}.week div{border:2px solid var(--edge);border-radius:10px;padding:8px 0}.week .on{background:var(--btn);color:var(--on);border-color:var(--btn)}.week b{display:block}
+.set{margin-top:28px;padding-top:20px;border-top:1px solid var(--edge)}.set p{margin:12px 0;color:var(--mute)}
+.seg button{border:2px solid var(--edge)}.seg [aria-pressed=true]{background:var(--btn);color:var(--on);border-color:var(--btn)}
+</style>
+<main id="log" hidden><div class="head"><h1>학습 기록</h1></div><section class="book">
+<div class="nums" id="nums"></div><h2>최근 7일</h2><div class="week" id="week"></div><h2>주제별로 배운 단어</h2><div id="topics"></div>
+<div class="set"><h2>설정</h2><p>하루에 배울 새 단어</p><div class="acts seg" id="goal"></div><p id="sv"></p>
+<div class="acts"><button class="sub" id="reset">기록 지우고 처음부터</button><button class="sub" id="cancel" hidden>취소</button></div></div></section></main>
+</div>
+<script>
+{
+const RAW=`#학교와 공부
+subject|과목|My favorite subject is music.|내가 가장 좋아하는 과목은 음악이야.
+question|질문|May I ask you a question?|질문 하나 해도 될까요?
+answer|대답하다|Please answer in English.|영어로 대답해 주세요.
+history|역사|We learn Korean history at school.|우리는 학교에서 한국 역사를 배워.
+science|과학|We grew a plant in science class.|우리는 과학 시간에 식물을 길렀어.
+library|도서관|I read books in the library.|나는 도서관에서 책을 읽어.
+homework|숙제|I do my homework after dinner.|나는 저녁을 먹고 숙제를 해.
+practice|연습하다|I practice the piano every day.|나는 매일 피아노를 연습해.
+remember|기억하다|I can't remember his name.|그의 이름이 기억나지 않아.
+dictionary|사전|Look up the word in a dictionary.|그 단어를 사전에서 찾아봐.
+#마음과 성격
+brave|용감한|The brave girl saved the cat.|그 용감한 소녀가 고양이를 구했어.
+curious|호기심 많은|He is curious about space.|그는 우주에 호기심이 많아.
+kind|친절한|My teacher is kind to everyone.|우리 선생님은 모두에게 친절하셔.
+lazy|게으른|The lazy cat sleeps all day.|그 게으른 고양이는 하루 종일 자.
+nervous|긴장한|I feel nervous before a test.|나는 시험 전에 긴장돼.
+proud|자랑스러운|Mom is proud of me.|엄마는 나를 자랑스러워하셔.
+angry|화난|Why are you angry with me?|왜 나한테 화가 났어?
+lonely|외로운|He was lonely without his friends.|그는 친구들이 없어서 외로웠어.
+honest|정직한|An honest person tells the truth.|정직한 사람은 진실을 말해.
+excited|신이 난|I am excited about the trip.|나는 여행 때문에 신이 나.
+#몸과 건강
+stomach|배, 위|My stomach hurts.|배가 아파.
+shoulder|어깨|The bird sat on my shoulder.|새가 내 어깨에 앉았어.
+tooth|이, 치아|I lost a tooth yesterday.|나는 어제 이가 하나 빠졌어.
+headache|두통|I have a bad headache.|머리가 심하게 아파.
+medicine|약|Take this medicine after lunch.|점심 먹고 이 약을 먹어.
+exercise|운동하다|We exercise in the park.|우리는 공원에서 운동해.
+healthy|건강한|Vegetables keep you healthy.|채소는 너를 건강하게 해 줘.
+fever|열|She has a high fever.|그녀는 열이 많이 나.
+hospital|병원|The doctor works at a hospital.|그 의사는 병원에서 일해.
+brush|솔질하다, 닦다|I brush my teeth at night.|나는 밤에 이를 닦아.
+#음식과 요리
+vegetable|채소|A carrot is a vegetable.|당근은 채소야.
+delicious|맛있는|This soup is delicious.|이 수프는 맛있어.
+breakfast|아침 식사|I had eggs for breakfast.|나는 아침 식사로 달걀을 먹었어.
+dinner|저녁 식사|Dad is cooking dinner now.|아빠가 지금 저녁을 만들고 계셔.
+spicy|매운|Kimchi is a little spicy.|김치는 조금 매워.
+sweet|달콤한|This watermelon is so sweet.|이 수박은 정말 달아.
+bowl|(우묵한) 그릇|I ate a bowl of rice.|나는 밥 한 그릇을 먹었어.
+slice|(얇은) 조각|Can I have a slice of pizza?|피자 한 조각 먹어도 돼요?
+hungry|배고픈|I'm hungry. Let's eat.|배고파. 먹자.
+thirsty|목마른|I'm thirsty. I need some water.|목말라. 물이 필요해.
+#동네와 길
+street|거리|There are many shops on this street.|이 거리에는 가게가 많아.
+corner|모퉁이|Turn right at the corner.|모퉁이에서 오른쪽으로 도세요.
+bridge|(건너는) 다리|We walked over the bridge.|우리는 다리를 걸어서 건넜어.
+museum|박물관|We saw dinosaur bones at the museum.|우리는 박물관에서 공룡 뼈를 봤어.
+bakery|빵집|The bakery sells fresh bread.|그 빵집은 갓 구운 빵을 팔아.
+left|왼쪽|The bank is on your left.|은행은 네 왼쪽에 있어.
+straight|똑바로|Go straight for two blocks.|두 블록 똑바로 가세요.
+cross|건너다|Look both ways before you cross the road.|길을 건너기 전에 양쪽을 봐.
+station|역|The train is at the station.|기차가 역에 있어.
+neighbor|이웃|My neighbor has two dogs.|내 이웃은 개를 두 마리 키워.
+#자연과 날씨
+weather|날씨|How is the weather today?|오늘 날씨 어때?
+cloud|구름|That cloud looks like a rabbit.|저 구름은 토끼처럼 생겼어.
+storm|폭풍|The storm broke the window.|폭풍 때문에 창문이 깨졌어.
+island|섬|Jeju is a beautiful island.|제주는 아름다운 섬이야.
+forest|숲|Many animals live in the forest.|많은 동물이 숲에 살아.
+river|강|We rode bikes along the river.|우리는 강을 따라 자전거를 탔어.
+mountain|산|The mountain is covered with snow.|그 산은 눈으로 덮여 있어.
+desert|사막|It is hot and dry in the desert.|사막은 덥고 건조해.
+season|계절|Spring is my favorite season.|봄은 내가 가장 좋아하는 계절이야.
+temperature|온도, 기온|The temperature is below zero.|기온이 영하야.
+#시간과 계획
+yesterday|어제|I met Minho yesterday.|나는 어제 민호를 만났어.
+tomorrow|내일|See you tomorrow!|내일 봐!
+weekend|주말|What did you do last weekend?|지난 주말에 뭐 했어?
+early|일찍|I get up early in the morning.|나는 아침에 일찍 일어나.
+late|늦은|Don't be late for school.|학교에 늦지 마.
+always|항상|She always smiles.|그녀는 항상 웃어.
+sometimes|가끔|I sometimes walk to school.|나는 가끔 학교에 걸어가.
+never|절대 ~않다|He never tells lies.|그는 절대 거짓말을 하지 않아.
+month|달, 월|My birthday is next month.|내 생일은 다음 달이야.
+plan|계획|Do you have a plan for vacation?|방학 계획 있어?
+#움직임과 행동
+build|짓다, 만들다|Birds build nests in trees.|새들은 나무에 둥지를 지어.
+carry|나르다, 들다|Can you carry this box?|이 상자를 들어 줄 수 있어?
+catch|잡다|I can catch the ball.|나는 그 공을 잡을 수 있어.
+choose|고르다|Choose one color.|색을 하나 골라.
+throw|던지다|Don't throw stones.|돌을 던지지 마.
+climb|오르다|Monkeys climb trees well.|원숭이는 나무를 잘 타.
+borrow|빌리다|Can I borrow your eraser?|네 지우개 좀 빌려도 돼?
+invite|초대하다|I will invite ten friends.|나는 친구 열 명을 초대할 거야.
+share|나누다, 함께 쓰다|Let's share this cake.|이 케이크 나눠 먹자.
+finish|끝내다|I will finish this book today.|나는 오늘 이 책을 다 읽을 거야.
+#여행과 교통
+airport|공항|The plane landed at the airport.|비행기가 공항에 착륙했어.
+ticket|표|I bought a train ticket.|나는 기차표를 샀어.
+passport|여권|You need a passport to go to Japan.|일본에 가려면 여권이 필요해.
+travel|여행하다|I want to travel around the world.|나는 세계를 여행하고 싶어.
+arrive|도착하다|The bus will arrive at five.|버스는 다섯 시에 도착할 거야.
+leave|떠나다|We leave for Busan tonight.|우리는 오늘 밤 부산으로 떠나.
+map|지도|Find our school on the map.|지도에서 우리 학교를 찾아봐.
+subway|지하철|I take the subway to the zoo.|나는 동물원에 지하철을 타고 가.
+suitcase|여행 가방|My suitcase is too heavy.|내 여행 가방은 너무 무거워.
+foreign|외국의|She speaks two foreign languages.|그녀는 외국어를 두 개 해.
+#세상과 미래
+future|미래|Robots will help us in the future.|미래에는 로봇이 우리를 도울 거야.
+dream|꿈|My dream is to be a singer.|내 꿈은 가수가 되는 거야.
+job|직업, 일|A firefighter has a hard job.|소방관은 힘든 일을 해.
+scientist|과학자|The scientist found a new star.|그 과학자는 새로운 별을 발견했어.
+environment|환경|Plastic is bad for the environment.|플라스틱은 환경에 나빠.
+recycle|재활용하다|We recycle paper and cans.|우리는 종이와 캔을 재활용해.
+protect|보호하다|We must protect sea animals.|우리는 바다 동물을 보호해야 해.
+energy|에너지|Turn off the light to save energy.|에너지를 아끼게 불을 꺼.
+planet|행성|Earth is the third planet from the sun.|지구는 태양에서 세 번째 행성이야.
+invent|발명하다|I want to invent a flying car.|나는 하늘을 나는 자동차를 발명하고 싶어.`;
+const W=[],T=[];
+for(const l of RAW.split('\n')){if(l[0]==='#')T.push(l.slice(1));else{const[w,m,s,k]=l.split('|');W.push({w,m,s,k,t:T.length-1})}}
+const $=i=>document.getElementById(i),GAP=[0,1,3,7,14,30],KEY='voca-v1';
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const blank=(e=0)=>({e,goal:10,gt:0,p:{},log:{}});
+let S=blank(),ses=null,view='home',hid=false,ask=false;
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.p)S={...blank(),...x}}catch{}
+
+/* 저장: 이 기기 + 계정 저장소. 단어별로 더 최근 기록을 남긴다 */
+let doc=null,ready=false,busy=false,again=false,where='이 기기에만 저장되고 있어요.';
+const merge=(a,b)=>{if((a.e||0)!==(b.e||0))return(a.e||0)>(b.e||0)?a:b;
+ const o=blank(a.e||0),g=(a.gt||0)>=(b.gt||0)?a:b;o.goal=g.goal||10;o.gt=g.gt||0;
+ for(const s of[a,b]){for(const k in s.p||{})if(!o.p[k]||s.p[k].t>o.p[k].t)o.p[k]={...s.p[k]};
+ for(const k in s.log||{}){const x=o.log[k]||{n:0,q:0,c:0},y=s.log[k];o.log[k]={n:Math.max(x.n,y.n),q:Math.max(x.q,y.q),c:Math.max(x.c,y.c)}}}return o};
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+async function push(){if(!doc||!ready)return;if(busy){again=true;return}busy=true;
+ try{await doc.set(JSON.parse(JSON.stringify(S)));where='계정에 저장돼요. 다른 기기에서도 이어서 할 수 있어요.'}catch{where='지금은 이 기기에만 저장되고 있어요.'}
+ busy=false;if(again){again=false;push()}if(view==='log')$('sv').textContent=where}
+const save=()=>{local();push()};
+async function link(){try{if(!window.claude?.use)return;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+ doc=db.doc('data/users/'+id+'/progress');
+ doc.onSnapshot(s=>{if(s.metadata?.fromCache)return;const first=!ready;ready=true;if(s.exists)S=merge(S,JSON.parse(JSON.stringify(s.data())));local();
+ where='계정에 저장돼요. 다른 기기에서도 이어서 할 수 있어요.';if(first&&Object.keys(S.p).length)push();if(view!=='play')show(view)},()=>{ready=false;where='지금은 이 기기에만 저장되고 있어요.'})}catch{}}
+
+/* 발음 */
+const TTS='speechSynthesis'in window;let voices=[];
+const lv=()=>{voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))};if(TTS){lv();speechSynthesis.addEventListener?.('voiceschanged',lv)}
+function say(t){if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;const v=voices.find(v=>/en.US/i.test(v.lang))||voices[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch{}}
+
+const lg=()=>S.log[day()]||(S.log[day()]={n:0,q:0,c:0});
+const due=()=>W.filter(x=>S.p[x.w]&&S.p[x.w].d<=day());
+const fresh=n=>W.filter(x=>!S.p[x.w]).slice(0,n);
+const left=()=>Math.max(0,S.goal-(S.log[day()]?.n||0));
+const missed=()=>W.filter(x=>S.p[x.w]?.x>0);
+const id=x=>W.indexOf(x);
+
+function show(v){view=v;for(const k of['home','play','list','log'])$(k).hidden=k!==v;document.querySelector('nav').hidden=v==='play';
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ ({home,play:draw,list,log})[v]()}
+
+function home(){const d=due(),n=fresh(left()),done=!d.length&&!n.length,more=fresh(S.goal),m=missed();
+ $('hTitle').textContent=done?'오늘 할 단어를 다 했어요':'오늘의 단어';
+ $('hSub').textContent=done?(more.length?'내일 복습할 단어가 다시 나와요. 더 하고 싶으면 이어서 배워도 돼요.':'시험판 100단어를 모두 배웠어요. 복습할 날에 다시 만나요.'):`새 단어 ${n.length}개, 복습 ${Math.min(d.length,20)}개`;
+ const ws=n.length?n:d.length?d.slice(0,10):more;
+ $('hTopic').textContent=n.length?T[n[0].t]:d.length?'복습할 단어':more.length?'다음에 배울 단어: '+T[more[0].t]:'';
+ $('hWords').innerHTML=ws.map(x=>`<div class="rule">${x.w}</div>`).join('');
+ $('start').hidden=done&&!more.length;$('start').textContent=done?`${more.length}개 더 배우기`:S.log[day()]?.q?'이어서 학습':'학습 시작';
+ $('missBtn').hidden=!m.length;$('missBtn').textContent=`틀린 단어 ${m.length}개 연습`}
+
+function begin(mode){const it=[],q=(k,x)=>it.push({k,i:id(x)});
+ if(mode==='miss')for(const x of mix(missed()).slice(0,15))q('spell',x);
+ else{const d=due().slice(0,20);for(const x of mix(d)){const b=S.p[x.w].b;q(b<2?'listen':b<3?'word':'spell',x)}
+  const n=fresh(left()||(d.length?0:S.goal));
+  for(let a=0;a<n.length;a+=5){const g=n.slice(a,a+5);g.forEach(x=>q('card',x));mix(g).forEach((x,j)=>q(j%2?'listen':'mean',x));mix(g).forEach(x=>q('spell',x))}}
+ if(!it.length)return;ses={it,p:0,miss:{},first:{},a:null,o:null,mode};show('play');hear()}
+function hear(){const c=ses?.it[ses.p];if(c&&(c.k==='card'||c.k==='listen'))say(W[c.i].w)}
+
+const NAME={card:'새 단어',mean:'알맞은 뜻을 고르세요',listen:'잘 듣고 뜻을 고르세요',word:'알맞은 영어 단어를 고르세요',spell:'빈칸에 들어갈 단어를 쓰세요'};
+const gapS=x=>x.s.replace(new RegExp('\\b'+x.w+'\\b','i'),'_____');
+function draw(){const s=ses;if(!s)return show('home');
+ $('pb').style.width=100*s.p/s.it.length+'%';$('pn').textContent=`${Math.min(s.p+1,s.it.length)} / ${s.it.length}`;
+ const E=$('stage');
+ if(s.p>=s.it.length){const ks=Object.keys(s.first),bad=Object.keys(s.miss).map(i=>W[i]);
+  E.innerHTML=`<h2>수고했어요!</h2><p class="msg">${ks.length}단어를 공부했고, ${ks.length-bad.length}단어는 한 번도 안 틀렸어요.</p>${bad.length?`<p class="ask">내일 다시 나올 단어</p><ul class="rows">${bad.map(x=>`<li><span><b class="en">${x.w}</b><span class="m">${x.m}</span></span></li>`).join('')}</ul>`:''}<div class="foot"><button class="go" id="end">완료</button></div>`;
+  $('end').onclick=()=>{ses=null;show('home')};return}
+ const c=s.it[s.p],x=W[c.i],ans=s.a!==null,ok=ans&&s.a===x.w;
+ const spk=TTS?'<button class="sub center" id="hear">발음 듣기</button>':'';
+ const sent=`<p class="sent en">${x.s}<small>${x.k}</small></p>`;
+ let h=`<p class="ask">${NAME[c.k]}</p>`;
+ if(c.k==='card')h+=`<div class="rule big en">${x.w}</div><p class="mean">${x.m}</p>${sent}${spk}<div class="foot"><span></span><button class="go" id="next">다음</button></div>`;
+ else if(c.k==='spell'){
+  h+=`<p class="mean">${x.m}</p><p class="sent en">${ans?x.s:gapS(x)}<small>${x.k}</small></p>`;
+  h+=ans?`<div class="rule big en">${x.w}</div>`:`<input class="rule big en" id="spell" aria-label="영어 단어 쓰기" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${x.w[0]}…" maxlength="20">`;
+  h+=ans?res(ok,s.a):`<div class="foot"><button class="sub" id="idk">모르겠어요</button><button class="go" id="check">확인</button></div>`;
+ }else{
+  if(!s.o){const same=mix(W.filter(y=>y.t===x.t&&y!==x)).slice(0,2),oth=mix(W.filter(y=>y.t!==x.t)).slice(0,1);s.o=mix([x,...same,...oth]).map(id)}
+  h+=c.k==='word'?`<p class="mean">${x.m}</p>`:c.k==='listen'&&TTS&&!ans?`<button class="go center" id="hear">다시 듣기</button>`:`<div class="rule big en">${x.w}</div>`;
+  h+=`<div class="opts ${c.k==='word'?'en':''}">${s.o.map(i=>`<button data-o="${i}" ${ans?'disabled':''} class="${ans?W[i]===x?'y':s.a===W[i].w?'n':'':''}">${c.k==='word'?W[i].w:W[i].m}</button>`).join('')}</div>`;
+  if(ans)h+=sent+res(ok,null);
+ }
+ E.innerHTML=h;
+ if($('hear'))$('hear').onclick=()=>say(x.w);
+ if($('next')){$('next').onclick=next;$('next').focus({preventScroll:true})}
+ E.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>give(W[b.dataset.o].w));
+ if($('spell')){const go=()=>{const v=$('spell').value.trim().toLowerCase();if(v)give(v);else $('spell').focus()};$('check').onclick=go;$('idk').onclick=()=>give('');
+  $('spell').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();go()}};$('spell').focus({preventScroll:true})}
+}
+const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const res=(ok,typed)=>`<div class="foot"><p class="msg ${ok?'good':'bad'}">${ok?'맞았어요!':typed?`<span class="en">${esc(typed)}</span>라고 썼어요. 잠시 뒤 다시 나와요.`:'괜찮아요. 잠시 뒤 다시 나와요.'}</p><button class="go" id="next">다음</button></div>`;
+
+function give(v){const s=ses,c=s.it[s.p],x=W[c.i],ok=v===x.w,l=lg();if(s.a!==null)return;
+ s.a=v;s.first[c.i]=1;l.q++;if(ok)l.c++;else{s.miss[c.i]=1;s.it.splice(Math.min(s.p+4,s.it.length),0,{k:c.k,i:c.i})}
+ if(!s.it.slice(s.p+1).some(y=>y.i===c.i))settle(c.i);
+ save();draw();say(x.w)}
+function settle(i){const w=W[i].w,o=S.p[w],bad=ses.miss[i],r=o?{...o}:{b:0,x:0};
+ if(!o)lg().n++;
+ if(bad){r.b=1;r.x=(r.x||0)+1;r.d=day(1)}
+ else{if(!o||o.d<=day()){r.b=Math.min(5,r.b+1);r.d=day(GAP[r.b])}r.x=Math.max(0,(r.x||0)-1)}
+ r.t=Date.now();S.p[w]=r}
+function next(){ses.p++;ses.a=null;ses.o=null;draw();hear()}
+
+const LV=b=>!b?'아직 안 배움':b>=4?'외웠어요':b>=2?'익히는 중':'막 배움';
+function list(){const q=$('q').value.trim().toLowerCase(),t=$('tp').value;
+ const r=W.filter(x=>(t===''||(t==='x'?S.p[x.w]?.x>0:x.t==t))&&(!q||x.w.includes(q)||x.m.includes(q)));
+ $('lc').textContent=`${r.length}단어`;$('rows').className='rows'+(hid?' hide':'');
+ $('rows').innerHTML=r.map(x=>`<li><span><b class="en">${x.w}</b><span class="m">${x.m}</span></span><span class="r"><small>${LV(S.p[x.w]?.b)}</small>${TTS?`<button class="sub" data-s="${x.w}" aria-label="${x.w} 발음 듣기">듣기</button>`:''}</span><span class="s"><span class="en">${x.s}</span><br><span class="k">${x.k}</span></span></li>`).join('')||'<li>찾는 단어가 없어요.</li>'}
+
+function log(){const on=k=>S.log[k]?.q>0;let st=0,i=on(day())?0:-1;while(on(day(i))){st++;i--}
+ const v=Object.values(S.p);
+ $('nums').innerHTML=[[v.length,'배운 단어'],[v.filter(x=>x.b>=4).length,'외운 단어'],[st,'연속 학습일']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('');
+ $('week').innerHTML=[-6,-5,-4,-3,-2,-1,0].map(n=>{const k=day(n),d=new Date(k+'T12:00');return`<div class="${on(k)?'on':''}">${'일월화수목금토'[d.getDay()]}<b>${S.log[k]?.n||0}</b></div>`}).join('');
+ $('topics').innerHTML=T.map((t,j)=>{const a=W.filter(x=>x.t===j),n=a.filter(x=>S.p[x.w]).length;return`<div class="tr"><span>${t}</span><div class="bar"><i style="width:${100*n/a.length}%"></i></div><span>${n}/${a.length}</span></div>`}).join('');
+ $('goal').innerHTML=[5,10,15].map(n=>`<button data-g="${n}" aria-pressed="${S.goal===n}">${n}개</button>`).join('');
+ $('sv').textContent=where;$('reset').textContent=ask?'정말 지우기':'기록 지우고 처음부터';$('cancel').hidden=!ask}
+
+$('tp').innerHTML='<option value="">모든 주제</option><option value="x">틀린 단어</option>'+T.map((t,i)=>`<option value="${i}">${t}</option>`).join('');
+document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v){ask=false;show(v)}};
+$('start').onclick=()=>begin('day');$('missBtn').onclick=()=>begin('miss');
+$('quit').onclick=()=>{ses=null;show('home')};
+$('q').oninput=list;$('tp').onchange=list;$('hideBtn').onclick=()=>{hid=!hid;$('hideBtn').textContent=hid?'뜻 보이기':'뜻 가리기';$('hideBtn').setAttribute('aria-pressed',hid);list()};
+$('rows').onclick=e=>{if(e.target.dataset.s)say(e.target.dataset.s)};
+$('goal').onclick=e=>{if(e.target.dataset.g){S.goal=+e.target.dataset.g;S.gt=Date.now();save();log()}};
+$('reset').onclick=()=>{if(!ask){ask=true;log();return}ask=false;S={...blank(Date.now()),goal:S.goal,gt:S.gt};save();log()};
+$('cancel').onclick=()=>{ask=false;log()};
+addEventListener('keydown',e=>{if(view!=='play'||!ses||ses.a!==null||e.target.id==='spell')return;const b=document.querySelectorAll('[data-o]')[+e.key-1];if(b)b.click()});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({ses,view}));
+const boot=d=>{if(d?.ses?.it){ses=d.ses;view='play'}else if(d?.view&&d.view!=='play')view=d.view;show(view);link()};
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script></body></html>
